@@ -17,6 +17,7 @@ python tools\hmi.py "S..#" --shot sim.png         # the same with simulated sign
 - **SD card update** (`fwupdate.*`): the build also writes `build\voltmeter_v<a>_<b>_<c>.bin`. Copy it to the root of a FAT32 card, insert it, power up, OK = UPDATE. The newest version on the card is offered, also when it is older than the running one; after an update the file is renamed to `.bak`. The name differs from the gear hobbing `fw_v*.bin` on purpose. Needs the partition scheme "Default 4MB with spiffs" (the default). Tested with the files in a flash file system instead of the card (damaged file, version order, install, restart) and with a real card.
 - `hmi.py` finds an FTDI adapter (VID 0403) by itself; otherwise give `--port`.
 - `hmi.py` presses buttons (u/d/o/l), saves screenshots and reports crashes over serial (needs pyserial, Pillow). Protocol: `src/debug_serial.h`. Do everything in one call: opening the port can reset the board, and right after closing and reopening it the FTDI driver can return stale data (.NET `SerialPort` hangs on this).
+- `O<ch> <signal> <Hz> <duty>` over serial drives a channel in the OUTPUT view.
 - Calibration: `python tools\hmi.py "v" --cal <ch> <ratio> <offset mV>` (repeatable) stores RATIO and OFFSET.
 - The ROM boot messages (`rst:`, `boot:`) are missing because the CH3 divider holds GPIO15 LOW; this is harmless.
 - `S` replaces the ADC with test signals so the views can be checked without wiring; cards show SIM. Off after a reset.
@@ -89,7 +90,7 @@ The WROVER on this board has 1.8 V flash and pulls GPIO12 HIGH with about 10k (m
 | Useful signals | up to about 10 kHz | up to about 500 Hz |
 | Scope | 100 us - 10 ms/div | 5 - 50 ms/div |
 
-- Five outputs at 20 kHz do not cost samples; frequency and duty were measured at the pins (without the capacitors).
+- Five outputs at 20 kHz do not cost samples; frequency and duty were measured at the pins (without the capacitors). With the input circuits, CH2 driving CH1: 1, 5, 10 and 20 kHz read exactly, PWM 10 / 90 % gives 9.9 / 89.9 % (from the averages). One channel loads another to 0.09 V LOW and 1.77 V HIGH, which is below the 2.0 V HIGH level of the logic probe.
 - Averages are over 40 ms (two 50 Hz periods).
 - The ESP32 delivers DMA samples in swapped pairs (`s[i ^ 1]`).
 - The display traffic couples into the channels, most into CH1 (2 Vpp after the divider, and it shifts the average). Hence the weakest drive strength on the display lines (`board.cpp`), and `captureQuiet()` in `app.cpp`: CH1 waveforms come from a 40 ms pause after drawing (not at 5 and 10 ms/div, where the window is longer). Any change to the display lines needs a new OFFSET.

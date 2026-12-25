@@ -6,6 +6,8 @@
 //                   "@@FRAME 320 240 <bytes>\n" + <bytes> of [count u8][rgb565 u16 LE]
 //   S             : toggle simulated test signals (off after a reset; cards show SIM)
 //   C<ch> <ratio> <offset mV>\n : store the calibration of a channel, answers @@CAL or @@ERR
+//   O<ch> <signal 0..4> <Hz> <duty %>\n : drive a channel in the OUTPUT view (OFF, LOW, HIGH,
+//                   SQUARE, PWM), answers @@OUT or @@ERR
 //   R             : reboot
 
 namespace DebugSerial {

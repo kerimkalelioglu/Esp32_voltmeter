@@ -75,6 +75,27 @@ void calibrate() {
   Serial.printf("@@CAL %d %.4f %.1f\n", channel, ratio, offset);
 }
 
+// "O<channel 2..6> <signal 0..4> <Hz> <duty %>\n": for a channel in the OUTPUT view; not stored.
+void setOutput() {
+  char line[48];
+  Serial.setTimeout(500);
+  line[Serial.readBytesUntil('\n', line, sizeof(line) - 1)] = 0;
+  int channel = 0, signal = 0, hz = 0, duty = 0;
+  if (sscanf(line, "%d %d %d %d", &channel, &signal, &hz, &duty) != 4 || channel < 1 ||
+      channel > Pins::INPUT_COUNT || Meter::channel(channel - 1).view != Meter::View::Output ||
+      signal < 0 || signal >= Output::kSignals || hz < Output::kMinHz || hz > Output::kMaxHz ||
+      duty < Output::kMinDuty || duty > Output::kMaxDuty) {
+    Serial.println("@@ERR output");
+    return;
+  }
+  Meter::Channel& c = Meter::channel(channel - 1);
+  c.signal = (Output::Signal)signal;
+  c.hz = hz;
+  c.duty = duty;
+  Meter::applyOutput(channel - 1);
+  Serial.printf("@@OUT %d %d %d %d\n", channel, signal, hz, duty);
+}
+
 void drain() {
   while (Serial.available() > 0) {
     const int c = Serial.read();
@@ -83,6 +104,7 @@ void drain() {
       case 'v': g_values = true; break;
       case 'p': dumpFrame(); break;
       case 'C': calibrate(); break;
+      case 'O': setOutput(); break;
       case 'S': Adc::simulate(!Adc::simulated()); break;
       case 'R': Serial.println("@@REBOOT"); Serial.flush(); delay(100); ESP.restart(); break;
       default: break;
