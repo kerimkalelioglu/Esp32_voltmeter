@@ -13,6 +13,8 @@ namespace {
 
 bool g_values = false;
 char g_key = 0;
+char g_line[512];
+bool g_hasLine = false;
 
 std::uint16_t rgb565(std::uint32_t argb) {
   const std::uint32_t r = (argb >> 16) & 0xff, g = (argb >> 8) & 0xff, b = argb & 0xff;
@@ -108,13 +110,20 @@ void setNetwork() {
   Serial.println(ok ? "@@WIFI saved" : "@@ERR wifi");
 }
 
+void readLine() {
+  Serial.setTimeout(500);
+  g_line[Serial.readBytesUntil('\n', g_line, sizeof(g_line) - 1)] = 0;
+  g_hasLine = true;
+}
+
 void drain() {
-  while (Serial.available() > 0) {
+  while (!g_hasLine && Serial.available() > 0) {
     const int c = Serial.read();
     switch (c) {
       case 'u': case 'd': case 'o': case 'l': g_key = (char)c; return;
       case 'v': g_values = true; break;
       case 'p': dumpFrame(); break;
+      case ':': readLine(); return;
       case 'C': calibrate(); break;
       case 'O': setOutput(); break;
       case 'W': setNetwork(); break;
@@ -133,6 +142,9 @@ char poll() {
   g_key = 0;
   return k;
 }
+
+const char* line() { return g_hasLine ? g_line : nullptr; }
+void lineDone() { g_hasLine = false; }
 
 bool valuesRequested() {
   const bool v = g_values;

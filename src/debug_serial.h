@@ -9,12 +9,17 @@
 //   O<ch> <signal 0..4> <Hz> <duty %>\n : drive a channel in the OUTPUT view (OFF, LOW, HIGH,
 //                   SQUARE, PWM), answers @@OUT or @@ERR
 //   W<ssid>\t<password>\n : store the Wi-Fi network, answers @@WIFI or @@ERR
+//   :<command>\n  : remote control, see remote.h; answers one line of JSON
 //   R             : reboot
 
 namespace DebugSerial {
 
 // Reads pending characters. Returns an injected key: 'u','d','o','l' or 0.
 char poll();
+
+// A remote control line, or nullptr. Nothing else is read until lineDone().
+const char* line();
+void lineDone();
 
 // True once after a 'v' arrived.
 bool valuesRequested();

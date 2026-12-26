@@ -13,6 +13,7 @@
 #include "meter.h"
 #include "netupdate.h"
 #include "pins.h"
+#include "remote.h"
 #include "version.h"
 #include "wave.h"
 
@@ -27,6 +28,7 @@ static_assert(Pins::INPUT_COUNT == Gui::kCards);
 
 constexpr std::uint32_t kRedrawMs = 200;
 constexpr std::uint32_t kFullRedrawMs = 100;
+constexpr std::uint32_t kRemoteRedrawMs = 500;  // leaves time for the commands
 // The display traffic disturbs CH1, so its waveform is taken from this pause after drawing.
 constexpr std::uint32_t kQuietUs = 40000;
 
@@ -222,7 +224,7 @@ void addOutput(int i, Gui::ChannelView& v, ViewText& t) {
   v.active = c.signal != Signal::Off;
   v.waveform = isWaveform(c.signal);
   v.over = false;
-  v.tag = "OUTPUT";
+  v.tag = Remote::active() ? "REMOTE" : "OUTPUT";
 }
 
 void makeView(int i, Gui::ChannelView& v, ViewText& t, int columns, int divs, float* lo,
@@ -239,6 +241,7 @@ void makeView(int i, Gui::ChannelView& v, ViewText& t, int columns, int divs, fl
   v.over = c.state == Adc::State::High || c.volts > v.fullScale * 1.002f;
   v.tag = Adc::simulated()              ? "SIM"
           : v.over                      ? "OVER"
+          : Remote::active()            ? "REMOTE"
           : c.state == Adc::State::Low && c.view != View::Probe ? "LOW"
                                         : nullptr;
   snprintf(t.scaleTop, sizeof(t.scaleTop), "%g V", v.fullScale);
@@ -558,6 +561,10 @@ void stepChannel(int dir) {
 }
 
 void onEvent(Event e) {
+  if (Remote::active() && (e == Event::OkShort || e == Event::OkLong)) {
+    Remote::stopByUser();
+    return;
+  }
   if (e == Event::OkLong && !g_editing) {
     g_hold = !g_hold;
     Adc::freeze(g_hold);
@@ -582,6 +589,19 @@ void onEvent(Event e) {
         openMenu();
       }
       break;
+  }
+}
+
+void runRemote(const char* line) {
+  if (g_hold) {
+    g_hold = false;
+    Adc::freeze(false);
+  }
+  const bool before = Remote::active();
+  Remote::execute(line);
+  if (before != Remote::active()) {  // no menu may stay open over a session
+    g_screen = Screen::Main;
+    g_editing = false;
   }
 }
 
@@ -613,7 +633,14 @@ void run() {
     dirty = true;
   }
   if (DebugSerial::valuesRequested()) printValues();
-  const std::uint32_t interval = g_screen == Screen::Full ? kFullRedrawMs : kRedrawMs;
+  if (const char* line = DebugSerial::line()) {
+    runRemote(line);
+    DebugSerial::lineDone();
+  }
+  Remote::poll();
+  const std::uint32_t interval = Remote::active()           ? kRemoteRedrawMs
+                                 : g_screen == Screen::Full ? kFullRedrawMs
+                                                            : kRedrawMs;
   if (dirty || millis() - drawnAt >= interval) {
     drawnAt = millis();
     dirty = false;

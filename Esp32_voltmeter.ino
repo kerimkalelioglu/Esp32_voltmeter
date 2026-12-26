@@ -20,6 +20,7 @@
 SET_LOOP_TASK_STACK_SIZE(32768);
 
 void setup() {
+  Serial.setRxBufferSize(1024);  // a remote control line may arrive while drawing
   Serial.begin(115200);
   Serial.println("\n[MAIN] Voltmeter v" FW_VERSION_STRING);
   Board::begin();

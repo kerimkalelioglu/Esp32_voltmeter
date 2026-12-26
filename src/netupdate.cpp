@@ -47,7 +47,7 @@ button{font:inherit;padding:.5rem 1.5rem}progress{width:100%}
 <h1>Voltmeter update</h1><p>Running: V)html" FW_VERSION_STRING R"html(</p>
 <form id="f">
 <label>Firmware file (voltmeter_v....bin)<input type="file" id="file" accept=".bin" required></label>
-<label>Code on the display<input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required></label>
+<label>Code on the display<input id="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
 <button id="go">Update</button></form>
 <p><progress id="bar" max="1" value="0" hidden></progress></p><p id="msg" role="status"></p>
 <script>
@@ -286,7 +286,7 @@ bool connect(const Network& network) {
 // Serves the page until UP (true: change the network) or DOWN (false).
 bool serve() {
   char code[8];
-  snprintf(code, sizeof(code), "%06lu", (unsigned long)(esp_random() % 1000000));
+  snprintf(code, sizeof(code), "%04lu", (unsigned long)(esp_random() % 10000));
   g_code = code;
   g_wrongCodes = 0;
   Serial.printf("[NET] http://%s code %s\n", WiFi.localIP().toString().c_str(), code);

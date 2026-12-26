@@ -108,6 +108,23 @@ void start() {
   }
 }
 
+void releaseAll() {
+  for (int i = 0; i < Pins::INPUT_COUNT; ++i) {
+    Channel& c = g_channels[i];
+    clearPair(i);
+    if (c.view == View::Output) c.view = View::Digital;
+    c.signal = Output::Signal::Off;
+    applyPins(i);
+  }
+}
+
+void reload() {
+  for (Channel& c : g_channels) c = Channel{};
+  begin();
+  for (int i = 0; i < Pins::INPUT_COUNT; ++i) clearPair(i);
+  start();
+}
+
 void update() {
   for (int i = 0; i < Pins::INPUT_COUNT; ++i) {
     Channel& c = g_channels[i];

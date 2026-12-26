@@ -4,6 +4,16 @@ A six-channel bench instrument built on an ESP32 with a 320×240 display and thr
 channel can be a voltmeter, a small oscilloscope, a logic probe or a signal output, and two channels
 together test continuity and diodes. No PC needed.
 
+<p align="center">
+  <img src="docs/images/device.jpg" height="330" alt="The instrument from above">
+  <img src="docs/images/device_side.jpg" height="330" alt="Power switch and serial connector on the side">
+  <img src="docs/images/device_output.jpg" height="330" alt="Channel 2 as a PWM output">
+</p>
+
+I built it to let an AI agent help with reverse engineering, for example of a motor controller: connect
+the six probes once, and the agent decides over the serial port what to drive and what to measure. See
+[Remote control](#remote-control).
+
 ![Main screen with six channels](docs/images/main.png)
 
 ## Features
@@ -22,6 +32,7 @@ together test continuity and diodes. No PC needed.
 - View and colour are chosen per channel; all six are on one screen, each also full screen
 - Range 0 to about 25 V with the input circuit below
 - HOLD freezes readings and waveforms
+- Remote control over the serial port for scripts and AI agents
 - Firmware update from an SD card or from a browser over Wi-Fi
 
 | | CH1 | CH2-CH6 |
@@ -31,7 +42,7 @@ together test continuity and diodes. No PC needed.
 | Time base | 100 us - 10 ms/div | 5 - 50 ms/div |
 | Output | no (GPIO35 is input only) | 1 Hz - 20 kHz, duty 1-99 % |
 
-**Accuracy** on the one unit built so far, after calibration at 0 V and 12 V: within 0.25 % at 20 V
+**Accuracy** of the first unit, after calibration at 0 V and 12 V: within 0.25 % at 20 V
 on CH1-CH5, readings scatter by about 0.03 V. This is a hobby instrument with the ADC of the ESP32,
 not a calibrated one.
 
@@ -139,9 +150,22 @@ Disconnect the inputs while uploading: CH5 (GPIO2) must be LOW or open, CH6 open
 - **Output:** VIEW → OUTPUT, then SIGNAL, FREQUENCY and DUTY. The output is 3.3 V behind 8.2k: enough
   for logic inputs, not for LEDs, relays or motors. After a reset all outputs are off.
 
+### Remote control
+
+One line sets any number of channels, one line of JSON returns all measurements:
+
+```powershell
+python tools\probe.py "SET 2=HIGH 3=PWM,1000,25 4=IN; WAIT 20; READ"
+```
+
+Point your AI agent to the [agent guide](docs/AGENT_GUIDE.md): it has the commands, the limits and safety
+rules, and methods to find connections. Nothing is stored in the device; all channels are released after
+STOP, two minutes without a command, or OK on the device. Use only `probe.py` while CH6 is connected,
+because many serial programs reset the board when they open the port. Needs pyserial.
+
 ### Calibration
 
-The defaults fit the circuit above, but resistors and ADCs differ. For each of CH1-CH5:
+The defaults are the values of the first unit, but resistors and ADCs differ. For each of CH1-CH5:
 
 1. Connect the input to GND and change OFFSET AT PIN until it reads 0.
 2. Connect a known voltage, 12 V for example, and change RATIO until the reading matches a multimeter.

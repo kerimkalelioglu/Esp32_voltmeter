@@ -56,6 +56,12 @@ void applyLogicLevels(int i);  // call after changing ratio or offset
 // CH1 cannot be +. The - side needs the standard divider, so not CH6.
 bool canBeMinus(int i);
 
+// For the remote control. releaseAll() turns every channel into an input without
+// storing it. reload() goes back to the stored settings; outputs stay off and
+// pairs, which would drive a pin, are not restored.
+void releaseAll();
+void reload();
+
 bool canDrive(int i);     // the channel can be an output
 void applyOutput(int i);  // call after changing signal, hz or duty
 
