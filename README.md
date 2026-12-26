@@ -2,7 +2,7 @@
 
 A six-channel bench instrument built on an ESP32 with a 320×240 display and three buttons. Every
 channel can be a voltmeter, a small oscilloscope, a logic probe or a signal output, and two channels
-together test continuity and diodes. No PC and no Wi-Fi needed.
+together test continuity and diodes. No PC needed.
 
 ![Main screen with six channels](docs/images/main.png)
 
@@ -22,7 +22,7 @@ together test continuity and diodes. No PC and no Wi-Fi needed.
 - View and colour are chosen per channel; all six are on one screen, each also full screen
 - Range 0 to about 25 V with the input circuit below
 - HOLD freezes readings and waveforms
-- Firmware update from an SD card
+- Firmware update from an SD card or from a browser over Wi-Fi
 
 | | CH1 | CH2-CH6 |
 |---|---|---|
@@ -97,6 +97,19 @@ OVER, open CH1-CH5 show about 0.2 V; both are normal.
 **From a release:** copy `voltmeter_v<version>.bin` to the root of a FAT32 SD card, insert it and
 power the board; it asks before installing. This needs a board that already runs this firmware. The
 first time, build and upload over USB.
+
+**Over Wi-Fi:** from firmware 0.8.0 on, 2.4 GHz only.
+
+1. Choose WI-FI UPDATE in any channel menu. The board stops measuring and connects to the saved
+   network. The first time, or after pressing WI-FI, it lists the networks in range.
+2. To enter the password, choose a character set, then UP / DOWN for the character and OK to add it.
+   Hold OK to go back to the list, then CONNECT. The network is saved once the connection works.
+3. The display shows an address and a code. Open the address in a browser on the same network, select
+   `voltmeter_v<version>.bin` and enter the code.
+
+The password is stored unencrypted in the flash of the board, and the upload is not encrypted either,
+so use this only on a network you trust. CH6 must be open, as at every restart. The network can also be
+set over USB: `python tools\hmi.py "v" --wifi "network name" "password"`.
 
 **From source:** you need [arduino-cli](https://arduino.github.io/arduino-cli/) and the ESP32 Arduino
 core (tested with 3.3.7).

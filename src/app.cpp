@@ -11,7 +11,9 @@
 #include "debug_serial.h"
 #include "gui.h"
 #include "meter.h"
+#include "netupdate.h"
 #include "pins.h"
+#include "version.h"
 #include "wave.h"
 
 namespace App {
@@ -31,7 +33,8 @@ constexpr std::uint32_t kQuietUs = 40000;
 enum class Screen : std::uint8_t { Main, Menu, Full, Partner, Notice };
 enum Item : std::uint8_t {
   kFullScreen, kView, kColor, kNow, kMin, kMax, kRatio, kOffset, kTimeDiv, kRange, kReset,
-  kZero, kSignal, kFrequency, kDuty, kBack
+  kZero, kSignal, kFrequency, kDuty,
+  kWifiUpdate, kBack
 };
 
 Screen g_screen = Screen::Main;
@@ -344,6 +347,7 @@ void drawMenu() {
       case kSignal: r = {"SIGNAL", signalName(g_editing ? g_newSignal : c.signal)}; break;
       case kFrequency: r = {"FREQUENCY", hz}; break;
       case kDuty: r = {"DUTY", duty}; break;
+      case kWifiUpdate: r = {"WI-FI UPDATE", "V" FW_VERSION_STRING, Gui::Tone::Muted}; break;
       case kBack: r = {"BACK"}; break;
     }
   }
@@ -534,6 +538,7 @@ void onMenu(Event e) {
       Adc::clearPulses(g_channel);
       break;
     case kZero: g_zeroText = Meter::zeroPair(g_channel) ? "DONE" : "NO CONTACT"; break;
+    case kWifiUpdate: NetUpdate::restartInto();
     case kBack: g_screen = Screen::Main; break;
     case kNow:
     case kMin:

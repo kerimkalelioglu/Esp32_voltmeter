@@ -235,6 +235,30 @@ void message(const char* title, const char* detail, Tone tone, const Keys& keys)
   });
 }
 
+void picker(const char* title, const char* entered, const char* chars, int selected,
+            const Keys& keys) {
+  render([&](Surface& s, DrawingContext& g) {
+    fitted(s, kInterBody12, 10, 10, (int)kContentW - 10, title, cLight);
+    stroke(g, {8, 36, kContentW - 4, 32}, 6, cGrey, 1);
+    while (*entered && textWidth(kInterTitle16, entered) > kContentW - 34) ++entered;
+    text(s, kInterTitle16, 16, 42, entered, cWhite);
+    fill(g, {18.0 + textWidth(kInterTitle16, entered), 43, 2, 18}, 0, cGreen);
+
+    const int count = (int)std::strlen(chars);
+    constexpr double centre = 135, cell = 44, y = 108;
+    fill(g, {centre - 23, y - 8, 46, 58}, 10, cNavy);
+    for (int k = -2; k <= 2; ++k) {
+      const char one[2] = {chars[((selected + k) % count + count) % count], 0};
+      const A4Font& font = k == 0 ? kInterValue32 : kInterTitle16;
+      text(s, font, centre + k * cell - textWidth(font, one) / 2, k == 0 ? y : y + 11, one,
+           k == 0 ? cGreen : cLight);
+    }
+    text(s, kInterCaption10, 10, 190, "OK: ADD THE CHARACTER", cLight);
+    text(s, kInterCaption10, 10, 208, "HOLD OK: BACK TO THE LIST", cLight);
+    softKeys(s, g, keys);
+  });
+}
+
 namespace {
 
 // Centred number with equally wide digits, so it does not jump while changing.

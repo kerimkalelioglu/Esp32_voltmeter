@@ -12,6 +12,7 @@
 #include "src/fwupdate.h"
 #include "src/gui.h"
 #include "src/meter.h"
+#include "src/netupdate.h"
 #include "src/version.h"
 
 // The anti-aliased rasterizer keeps its working buffers on the caller's stack;
@@ -23,6 +24,7 @@ void setup() {
   Serial.println("\n[MAIN] Voltmeter v" FW_VERSION_STRING);
   Board::begin();
   Buttons::begin();
+  NetUpdate::runIfRequested();
   FwUpdate::run();
   Meter::begin();
   if (!Adc::begin()) {

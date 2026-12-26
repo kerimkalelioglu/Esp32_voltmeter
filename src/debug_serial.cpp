@@ -5,6 +5,7 @@
 #include "adc.h"
 #include "board.h"
 #include "meter.h"
+#include "netupdate.h"
 #include "pins.h"
 
 namespace DebugSerial {
@@ -96,6 +97,17 @@ void setOutput() {
   Serial.printf("@@OUT %d %d %d %d\n", channel, signal, hz, duty);
 }
 
+// "W<ssid>\t<password>\n": stores the network for the Wi-Fi update.
+void setNetwork() {
+  char line[112];
+  Serial.setTimeout(500);
+  line[Serial.readBytesUntil('\n', line, sizeof(line) - 1)] = 0;
+  char* tab = strchr(line, '\t');
+  if (tab) *tab = 0;
+  const bool ok = tab && line[0] && NetUpdate::saveNetwork(line, tab + 1);
+  Serial.println(ok ? "@@WIFI saved" : "@@ERR wifi");
+}
+
 void drain() {
   while (Serial.available() > 0) {
     const int c = Serial.read();
@@ -105,6 +117,7 @@ void drain() {
       case 'p': dumpFrame(); break;
       case 'C': calibrate(); break;
       case 'O': setOutput(); break;
+      case 'W': setNetwork(); break;
       case 'S': Adc::simulate(!Adc::simulated()); break;
       case 'R': Serial.println("@@REBOOT"); Serial.flush(); delay(100); ESP.restart(); break;
       default: break;

@@ -43,6 +43,11 @@ void list(const ListView& view);
 // Up to three lines in `detail`, separated by '\n'.
 void message(const char* title, const char* detail, Tone tone, const Keys& keys);
 
+// Text entry, one character at a time: `chars` is the set to choose from, the one
+// at `selected` is in the middle. Shows the end of `entered`.
+void picker(const char* title, const char* entered, const char* chars, int selected,
+            const Keys& keys);
+
 // Channel colours the user can choose from.
 constexpr int kColors = 8;
 const char* colorName(int index);

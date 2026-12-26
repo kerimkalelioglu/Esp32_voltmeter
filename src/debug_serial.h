@@ -8,6 +8,7 @@
 //   C<ch> <ratio> <offset mV>\n : store the calibration of a channel, answers @@CAL or @@ERR
 //   O<ch> <signal 0..4> <Hz> <duty %>\n : drive a channel in the OUTPUT view (OFF, LOW, HIGH,
 //                   SQUARE, PWM), answers @@OUT or @@ERR
+//   W<ssid>\t<password>\n : store the Wi-Fi network, answers @@WIFI or @@ERR
 //   R             : reboot
 
 namespace DebugSerial {

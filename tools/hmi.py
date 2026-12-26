@@ -97,6 +97,8 @@ def main() -> None:
     parser.add_argument("--shot", default="screen.png")
     parser.add_argument("--cal", nargs=3, action="append", default=[],
                         metavar=("CH", "RATIO", "OFFSET_MV"), help="store a calibration first")
+    parser.add_argument("--wifi", nargs=2, metavar=("SSID", "PASSWORD"),
+                        help="store the network for the Wi-Fi update first")
     parser.add_argument("--delay", type=float, default=0.3, help="seconds after each key")
     args = parser.parse_args()
 
@@ -106,6 +108,11 @@ def main() -> None:
         board.port.reset_input_buffer()
         board.port.write(("C" + " ".join(calibration) + "\n").encode())
         match, _ = board.read_until(rb"@@(CAL|ERR)[^\r\n]*[\r\n]", 3)
+        print(match.group().decode().strip())
+    if args.wifi:
+        board.port.reset_input_buffer()
+        board.port.write(("W" + "\t".join(args.wifi) + "\n").encode())
+        match, _ = board.read_until(rb"@@(WIFI|ERR)[^\r\n]*[\r\n]", 3)
         print(match.group().decode().strip())
     shots = 0
     for key in args.keys:
